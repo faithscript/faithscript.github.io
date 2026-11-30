@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Writing</title>
+    <link rel="icon" type="image/png" href="favicon.png">
+    <link rel="apple-touch-icon" href="apple-touch-icon.png">
+    <script src="theme.js"></script>
+    <link rel="preload" href="vendor/newsreader.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <script src="site.js"></script>
+    <main id="main" class="wrap">
+        <section class="page-head">
+            <h1>Writing</h1>
+            <p>Notes on things I'm building, learning and thinking about.</p>
+        </section>
+        <div id="postList"><p class="empty">Loading&hellip;</p></div>
+    </main>
+
+    <script src="posts.js"></script>
+    <script>
+        getPosts().then((posts) => {
+            const list = document.getElementById('postList');
+            if (!posts.length) { list.innerHTML = '<p class="empty">Nothing published yet. More soon.</p>'; return; }
+
+            let year = null;
+            list.innerHTML = posts.map((p) => {
+                const y = new Date(p.date).getFullYear();
+                const heading = y !== year ? `<h2 class="year">${y}</h2>` : '';
+                year = y;
+                return heading + postEntry(p);
+            }).join('');
+        });
+    </script>
+    <script src="tally.js"></script>
+</body>
+</html>

@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Post</title>
+    <link rel="icon" type="image/png" href="favicon.png">
+    <link rel="apple-touch-icon" href="apple-touch-icon.png">
+    <script src="theme.js"></script>
+    <link rel="preload" href="vendor/newsreader.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <script src="site.js"></script>
+    <main id="main" class="wrap">
+        <article class="article" id="postContent">
+            <p class="empty">Loading&hellip;</p>
+        </article>
+    </main>
+
+    <script src="posts.js"></script>
+    <script>
+        (async () => {
+            const id = new URLSearchParams(location.search).get('id');
+            const el = document.getElementById('postContent');
+            if (!id) { location.replace('writing.html'); return; }
+
+            const [post, all] = await Promise.all([getPost(id), getPosts()]);
+            const back = '<a href="writing.html" class="post-back">&larr; All writing</a>';
+
+            if (!post) { el.innerHTML = `${back}<p class="empty">Post not found.</p>`; return; }
+            if (post.locked) {
+                Site.setTitle('Locked');
+                el.innerHTML = `${back}<p class="empty">${LOCK_ICON} This post is locked.</p>`;
+                return;
+            }
+
+            Site.setTitle(post.title);
+
+            const i = all.findIndex((p) => p.id === post.id);
+            const newer = i > 0 ? all[i - 1] : null;
+            const older = i >= 0 ? all[i + 1] : null;
+            const link = (p, cls, label) => !p || p.locked ? '' :
+                `<a class="${cls}" href="post.html?id=${encodeURIComponent(p.id)}"><span class="label">${label}</span><span>${escapeHTML(p.title)}</span></a>`;
+
+            el.innerHTML = `
+                ${back}
+                <span class="post-kicker label">${formatDate(post.date, true)} · ${readingTime(post.content)} min read</span>
+                <h1 class="post-title">${escapeHTML(post.title)}</h1>
+                ${post.preview ? `<p class="post-deck">${escapeHTML(post.preview)}</p>` : ''}
+                <div class="post-body">${renderPostContent(post.content)}</div>
+                <p class="post-note">The views here are my own.</p>
+                <nav class="post-nav" aria-label="More posts">
+                    ${link(older, 'prev', '&larr; Older')}${link(newer, 'next', 'Newer &rarr;')}
+                </nav>`;
+        })();
+    </script>
+    <script src="tally.js"></script>
+</body>
+</html>

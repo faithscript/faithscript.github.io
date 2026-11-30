@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Faith Anyanwu</title>
+    <link rel="icon" type="image/png" href="favicon.png">
+    <link rel="apple-touch-icon" href="apple-touch-icon.png">
+    <script src="theme.js"></script>
+    <link rel="preload" href="vendor/newsreader.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <script src="site.js"></script>
+    <main id="main" class="wrap">
+        <section class="hero">
+            <h1><span class="hero-hello">Hello, I'm Faith.</span> I&nbsp;build software and follow my <em>curiosity</em>.</h1>
+            <p>I'm studying computer science and mathematics at the University of Maryland. I'm interested in distributed systems, infrastructure and performance engineering. This is my corner of the internet to document what I'm building, learning and exploring.</p>
+            <p class="status" id="status">Always open to interesting conversations.</p>
+            <p class="contact" data-contact></p>
+        </section>
+
+        <section class="section" id="projects" aria-labelledby="projects-h">
+            <div class="section-head">
+                <span class="label num"></span>
+                <h2 id="projects-h">Projects</h2>
+            </div>
+
+            <article class="entry">
+                <div class="entry-meta"><span class="label">Ongoing</span></div>
+                <div class="entry-body">
+                    <h3><a href="https://github.com/faithscript/statloom" target="_blank" rel="noopener noreferrer">Statloom</a></h3>
+                    <p>Distributed experimentation infrastructure for running statistical analyses at scale. Currently exploring experiment versioning, reliable job execution, crash recovery and scheduling.</p>
+                    <p class="tags label">Python · Kafka · PostgreSQL · Docker · Kubernetes</p>
+                </div>
+            </article>
+
+            <article class="entry">
+                <div class="entry-meta"></div>
+                <div class="entry-body">
+                    <h3><a href="https://github.com/faithscript/order-matching-engine" target="_blank" rel="noopener noreferrer">Order Matching Engine</a></h3>
+                    <p>An event-sourced matching engine built from scratch in C++. Exploring low-latency systems, memory management and deterministic recovery. Processes 408K orders per second.</p>
+                    <p class="tags label">C++ · Linux · FIX · ZeroMQ</p>
+                </div>
+            </article>
+
+            <article class="entry">
+                <div class="entry-meta"></div>
+                <div class="entry-body">
+                    <h3><a href="https://github.com/faithscript/spy-volatility-conformal" target="_blank" rel="noopener noreferrer">Quantitative Volatility Forecasting</a></h3>
+                    <p>An exploration of statistical and machine learning approaches to forecasting market volatility, combining GARCH, random forests and conformal prediction.</p>
+                    <p class="tags label">Python · Scikit-learn · Pandas · NumPy</p>
+                </div>
+            </article>
+        </section>
+
+        <!-- Hidden until there is at least one published post (see the script below). -->
+        <section class="section" id="writing" aria-labelledby="writing-h" hidden>
+            <div class="section-head">
+                <span class="label num"></span>
+                <h2 id="writing-h">Writing</h2>
+                <a href="writing.html">All writing &rarr;</a>
+            </div>
+            <div id="recentPosts"></div>
+        </section>
+
+        <section class="section" id="experience" aria-labelledby="experience-h">
+            <div class="section-head">
+                <span class="label num"></span>
+                <h2 id="experience-h">Experience</h2>
+                <a href="resume.pdf" target="_blank" rel="noopener">Résumé (PDF) &rarr;</a>
+            </div>
+
+            <article class="entry">
+                <div class="entry-meta"><span class="label">Jan – Apr 2027</span></div>
+                <div class="entry-body">
+                    <h3>Figma</h3>
+                    <p class="entry-role">Incoming Software Engineer Intern · Infrastructure</p>
+                </div>
+            </article>
+
+            <article class="entry">
+                <div class="entry-meta"><span class="label">Sep 2026 – Present</span></div>
+                <div class="entry-body">
+                    <h3>University of Maryland</h3>
+                    <p class="entry-role">Undergraduate Research Intern · Lab of Parallel and Distributed Systems</p>
+                    <p>Exploring decentralized task scheduling, lock-free concurrency and workload distribution.</p>
+                </div>
+            </article>
+
+            <article class="entry">
+                <div class="entry-meta"><span class="label">May 2026 – Present</span></div>
+                <div class="entry-body">
+                    <h3>Howard P.R.I.D.E.</h3>
+                    <p class="entry-role">Founder</p>
+                    <p>Built a tutoring platform acquired by Howard Community College, serving 770+ students and 70+ tutors.</p>
+                </div>
+            </article>
+
+            <article class="entry">
+                <div class="entry-meta"><span class="label">Jan – Mar 2026</span></div>
+                <div class="entry-body">
+                    <h3>Amazon</h3>
+                    <p class="entry-role">Software Engineer Intern</p>
+                    <p>Worked on high-performance C++ telemetry processing for satellite health monitoring.</p>
+                </div>
+            </article>
+        </section>
+    </main>
+
+    <script src="posts.js"></script>
+    <script src="tally.js"></script>
+    <script>
+        getPosts().then((posts) => {
+            if (!posts.length) return;
+            document.getElementById('recentPosts').innerHTML = posts.slice(0, 4).map((p) => postEntry(p, { short: true })).join('');
+            document.getElementById('writing').hidden = false;
+        });
+    </script>
+</body>
+</html>
