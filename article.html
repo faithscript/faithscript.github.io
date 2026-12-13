@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Article</title>
+    <link rel="icon" type="image/png" href="favicon.png">
+    <link rel="apple-touch-icon" href="apple-touch-icon.png">
+    <script src="theme.js?v=20261213-3"></script>
+    <link rel="stylesheet" href="styles.css?v=20261213-3">
+</head>
+<body>
+    <script src="site.js?v=20261213-3"></script>
+    <main id="main" class="wrap">
+        <article class="article" id="articleContent"><p class="empty">Loading&hellip;</p></article>
+    </main>
+    <script src="articles.js?v=20261213-3"></script>
+    <script>
+        (async () => {
+            const slot = document.getElementById('articleContent');
+            const slug = new URLSearchParams(location.search).get('slug');
+            const back = '<a class="post-back" href="writing.html">&larr; All writing</a>';
+            if (!slug) { location.replace('writing.html'); return; }
+            const article = await getArticle(slug);
+            if (!article) { slot.innerHTML = `${back}<p class="empty">Article not found.</p>`; return; }
+            try {
+                const response = await fetch(article.file, { cache: 'no-cache' });
+                if (!response.ok) throw new Error('Missing article');
+                const markdown = await response.text();
+                Site.setTitle(article.title);
+                slot.innerHTML = `${back}<span class="post-kicker label">${articleDate(article.date)} · ${articleReadingTime(markdown)} min read</span><h1 class="post-title">${escapeArticleHTML(article.title)}</h1><p class="post-deck">${escapeArticleHTML(article.description || '')}</p><div class="post-body">${renderArticleMarkdown(markdown, article)}</div><p class="post-note">The views here are my own.</p>`;
+            } catch {
+                slot.innerHTML = `${back}<p class="empty">This article could not be loaded.</p>`;
+            }
+        })();
+    </script>
+    <script src="tally.js?v=20261213-3"></script>
+</body>
+</html>

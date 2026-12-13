@@ -6,35 +6,28 @@
     <title>Writing</title>
     <link rel="icon" type="image/png" href="favicon.png">
     <link rel="apple-touch-icon" href="apple-touch-icon.png">
-    <script src="theme.js?v=20261213-2"></script>
+    <script src="theme.js?v=20261213-3"></script>
     <link rel="preload" href="vendor/newsreader.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="stylesheet" href="styles.css?v=20261213-2">
+    <link rel="stylesheet" href="styles.css?v=20261213-3">
 </head>
 <body>
-    <script src="site.js?v=20261213-2"></script>
+    <script src="site.js?v=20261213-3"></script>
     <main id="main" class="wrap">
         <section class="page-head">
             <h1>Writing</h1>
             <p>Notes on things I'm building, learning and thinking about.</p>
         </section>
-        <div id="postList"><p class="empty">Loading&hellip;</p></div>
+        <div id="articleList"><p class="empty">Loading&hellip;</p></div>
     </main>
 
-    <script src="posts.js?v=20261213-2"></script>
+    <script src="articles.js?v=20261213-3"></script>
     <script>
-        getPosts().then((posts) => {
-            const list = document.getElementById('postList');
-            if (!posts.length) { list.innerHTML = '<p class="empty">Nothing published yet. More soon.</p>'; return; }
-
-            let year = null;
-            list.innerHTML = posts.map((p) => {
-                const y = new Date(p.date).getFullYear();
-                const heading = y !== year ? `<h2 class="year">${y}</h2>` : '';
-                year = y;
-                return heading + postEntry(p);
-            }).join('');
+        getArticles().then((articles) => {
+            const list = document.getElementById('articleList');
+            if (!articles.length) { list.innerHTML = '<p class="empty">Nothing published yet. More soon.</p>'; return; }
+            list.innerHTML = `<ul class="article-list">${articles.map(articleEntry).join('')}</ul>`;
         });
     </script>
-    <script src="tally.js?v=20261213-2"></script>
+    <script src="tally.js?v=20261213-3"></script>
 </body>
 </html>

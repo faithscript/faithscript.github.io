@@ -6,12 +6,12 @@
     <title>Faith Anyanwu</title>
     <link rel="icon" type="image/png" href="favicon.png">
     <link rel="apple-touch-icon" href="apple-touch-icon.png">
-    <script src="theme.js?v=20261213-2"></script>
+    <script src="theme.js?v=20261213-3"></script>
     <link rel="preload" href="vendor/newsreader.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="stylesheet" href="styles.css?v=20261213-2">
+    <link rel="stylesheet" href="styles.css?v=20261213-3">
 </head>
 <body>
-    <script src="site.js?v=20261213-2"></script>
+    <script src="site.js?v=20261213-3"></script>
     <main id="main" class="wrap">
         <section class="hero">
             <h1><span class="hero-hello">I'm Faith.</span></h1>
@@ -109,12 +109,12 @@
         </section>
     </main>
 
-    <script src="posts.js?v=20261213-2"></script>
-    <script src="tally.js?v=20261213-2"></script>
+    <script src="articles.js?v=20261213-3"></script>
+    <script src="tally.js?v=20261213-3"></script>
     <script>
-        getPosts().then((posts) => {
-            if (!posts.length) return;
-            document.getElementById('recentPosts').innerHTML = posts.slice(0, 4).map((p) => postEntry(p, { short: true })).join('');
+        getArticles().then((articles) => {
+            if (!articles.length) return;
+            document.getElementById('recentPosts').innerHTML = `<ul class="article-list">${articles.slice(0, 4).map(articleEntry).join('')}</ul>`;
             document.getElementById('writing').hidden = false;
         });
     </script>
