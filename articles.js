@@ -30,7 +30,8 @@ function articleReadingTime(markdown) {
 }
 
 function articleEntry(article) {
-    return `<li><a href="article.html?slug=${encodeURIComponent(article.slug)}">${escapeArticleHTML(article.title)}</a><time datetime="${article.date}">${articleDate(article.date)}</time></li>`;
+    const url = article.url || `article.html?slug=${encodeURIComponent(article.slug)}`;
+    return `<li><a href="${url}">${escapeArticleHTML(article.title)}</a><time datetime="${article.date}">${articleDate(article.date)}</time></li>`;
 }
 
 function escapeArticleHTML(value) {
