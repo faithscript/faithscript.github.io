@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="360" viewBox="0 0 920 360" role="img" aria-labelledby="title desc">
+  <title id="title">PostgreSQL never receives COMMIT</title>
+  <desc id="desc">A worker sends a fenced completion and then COMMIT. A fault proxy drops COMMIT before it reaches PostgreSQL. On a fresh connection, the worker finds the same running owner and attempt, then re-offers the fenced completion.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 Z" fill="#334155"/></marker>
+    <marker id="cross" markerWidth="12" markerHeight="12" refX="6" refY="6"><path d="M1,1 L11,11 M11,1 L1,11" stroke="#b91c1c" stroke-width="2"/></marker>
+  </defs>
+  <style>
+    .lane { stroke:#94a3b8; stroke-width:2; stroke-dasharray:6 6; }
+    .box { fill:#f8fafc; stroke:#334155; stroke-width:2; rx:8; }
+    .proxy { fill:#fff7ed; stroke:#9a3412; stroke-width:2; rx:8; }
+    .label { fill:#0f172a; font:600 16px system-ui, sans-serif; text-anchor:middle; }
+    .text { fill:#1e293b; font:14px system-ui, sans-serif; text-anchor:middle; }
+    .note { fill:#14532d; font:600 14px system-ui, sans-serif; text-anchor:middle; }
+    .arrow { stroke:#334155; stroke-width:2.5; fill:none; marker-end:url(#arrow); }
+    .drop { stroke:#b91c1c; stroke-width:2.5; fill:none; marker-end:url(#cross); }
+  </style>
+  <rect width="920" height="360" fill="#ffffff"/>
+  <rect class="box" x="60" y="26" width="180" height="52"/><text class="label" x="150" y="58">Worker w1 / attempt 1</text>
+  <rect class="proxy" x="370" y="26" width="180" height="52"/><text class="label" x="460" y="58">Fault proxy</text>
+  <rect class="box" x="680" y="26" width="180" height="52"/><text class="label" x="770" y="58">PostgreSQL</text>
+  <line class="lane" x1="150" y1="78" x2="150" y2="330"/><line class="lane" x1="460" y1="78" x2="460" y2="330"/><line class="lane" x1="770" y1="78" x2="770" y2="330"/>
+  <path class="arrow" d="M150 112 H760"/><text class="text" x="455" y="104">fenced completion + result</text>
+  <path class="drop" d="M150 158 H450"/><text class="text" x="300" y="150">COMMIT dropped before PostgreSQL</text>
+  <text class="text" x="770" y="183">transaction aborts after disconnect</text>
+  <path class="arrow" d="M150 226 H760"/><text class="text" x="455" y="218">fresh connection: observe job</text>
+  <path class="arrow" d="M770 264 H160"/><text class="note" x="465" y="256">running, owned by w1 / attempt 1</text>
+  <path class="arrow" d="M150 310 H760"/><text class="note" x="455" y="302">re-offer same fenced completion</text>
+</svg>
