@@ -1,4 +1,4 @@
-// Shared header, footer and theme toggle. Every page loads this as the first
+// Shared header and footer. Every page loads this as the first
 // element inside <body>, so the header is in place before anything paints.
 //
 //   <script src="site.js"></script>              (pages in the site root)
@@ -34,9 +34,6 @@
     };
     window.Site.setTitle(own && own !== SITE.title ? own : '');
 
-    const SUN = '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>';
-    const MOON = '<path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5a8.5 8.5 0 1 0 10.7 10.7z"/>';
-
     const links = SITE.nav.map((item) => {
         const current = (item.match || [item.href]).includes(page) && !item.href.includes('#');
         return `<a href="${root}${item.href}"${current ? ' aria-current="page"' : ''}>${item.label}</a>`;
@@ -47,9 +44,6 @@
         <header class="wrap site-header">
             <a class="wordmark" href="${root}index.html">${SITE.name}</a>
             <nav class="site-nav" aria-label="Main">${links}</nav>
-            <button class="theme-toggle" id="themeToggle" type="button">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"></svg>
-            </button>
         </header>`;
 
     const footer = `
@@ -97,19 +91,4 @@
         ].map(([label, href]) => `<a href="${href}"${href.startsWith('http') ? ' target="_blank" rel="noopener noreferrer"' : ''}>${label}</a>`).join('');
     });
 
-    const toggle = document.getElementById('themeToggle');
-    const html = document.documentElement;
-
-    function paint(theme) {
-        toggle.querySelector('svg').innerHTML = theme === 'dark' ? SUN : MOON;
-        toggle.setAttribute('aria-label', theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme');
-    }
-
-    paint(html.getAttribute('data-theme'));
-    toggle.addEventListener('click', () => {
-        const next = html.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
-        html.setAttribute('data-theme', next);
-        try { localStorage.setItem('theme', next); } catch {}
-        paint(next);
-    });
 })();
