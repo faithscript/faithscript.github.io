@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-labelledby="title description">
+  <title id="title">What Happens When a Database Commits but Your Application Thinks It Failed?</title>
+  <desc id="description">An editorial social card about reconciling an uncertain PostgreSQL commit.</desc>
+  <rect width="1200" height="630" fill="#171512"/>
+  <rect x="64" y="64" width="1072" height="502" fill="none" stroke="#403a31"/>
+  <path d="M64 154H1136" stroke="#403a31"/>
+  <text x="96" y="111" fill="#bcb3a4" font-family="Menlo, Consolas, monospace" font-size="17" letter-spacing="2.8">SYSTEMS NOTE  /  POSTGRESQL</text>
+  <text x="96" y="228" fill="#f1ece3" font-family="Georgia, 'Times New Roman', serif" font-size="51">What happens when a database</text>
+  <text x="96" y="288" fill="#f1ece3" font-family="Georgia, 'Times New Roman', serif" font-size="51">commits but your application</text>
+  <text x="96" y="348" fill="#f1ece3" font-family="Georgia, 'Times New Roman', serif" font-size="51">thinks it failed?</text>
+  <text x="96" y="408" fill="#bcb3a4" font-family="Georgia, 'Times New Roman', serif" font-size="25">Reconciling the uncertain outcome of a PostgreSQL commit.</text>
+  <g transform="translate(865 204)">
+    <rect width="174" height="78" rx="3" fill="#22201b" stroke="#6d6559"/>
+    <text x="20" y="33" fill="#bcb3a4" font-family="Menlo, Consolas, monospace" font-size="14" letter-spacing="1.2">APPLICATION</text>
+    <text x="20" y="58" fill="#f1ece3" font-family="Menlo, Consolas, monospace" font-size="16">timeout</text>
+    <path d="M87 78V118" stroke="#c79552" stroke-width="2" stroke-dasharray="6 6"/>
+    <path d="M76 111L87 122 98 111" fill="none" stroke="#c79552" stroke-width="2"/>
+    <circle cx="87" cy="154" r="28" fill="#c79552"/>
+    <text x="87" y="161" fill="#171512" font-family="Menlo, Consolas, monospace" font-size="23" text-anchor="middle">?</text>
+    <path d="M87 182V222" stroke="#5fae8f" stroke-width="2"/>
+    <path d="M76 215L87 226 98 215" fill="none" stroke="#5fae8f" stroke-width="2"/>
+    <rect y="232" width="174" height="78" rx="3" fill="#22201b" stroke="#6d6559"/>
+    <text x="20" y="262" fill="#bcb3a4" font-family="Menlo, Consolas, monospace" font-size="14" letter-spacing="1.2">POSTGRESQL</text>
+    <text x="20" y="287" fill="#7dc9a8" font-family="Menlo, Consolas, monospace" font-size="16">COMMIT ✓</text>
+  </g>
+  <path d="M64 486H1136" stroke="#403a31"/>
+  <circle cx="101" cy="526" r="6" fill="#5fae8f"/>
+  <text x="120" y="532" fill="#bcb3a4" font-family="Menlo, Consolas, monospace" font-size="16" letter-spacing="1.2">FAITH ANYANWU  ·  faithscript.github.io</text>
+</svg>
