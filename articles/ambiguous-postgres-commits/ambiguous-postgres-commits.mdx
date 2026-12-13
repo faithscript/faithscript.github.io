@@ -1,14 +1,10 @@
 # What Happens When a Database Commits but Your Application Thinks It Failed?
 
-A worker had finished its job and called `COMMIT`. The connection then reset. PostgreSQL may have committed the transaction, or it may never have received the command. The exception cannot settle the question.
+A Statloom worker finishes a job by updating the job row and storing its result in one PostgreSQL transaction. After `COMMIT`, it acknowledges the Kafka delivery. That ordering is straightforward until the connection fails at the commit boundary: the database may have committed the transaction, or it may never have received `COMMIT`. The client exception does not distinguish the two.
 
-A blind retry can contend with an outcome that is already durable. Without a recovery rule, an acknowledgement can let the queue advance while the worker still does not know which database state survived.
+Treating every commit-time connection error as a rollback invites a blind retry against a result that may already be durable. Treating it as success lets the queue advance without proof that the database accepted the outcome. Statloom instead treats it as an unknown outcome and asks PostgreSQL again through a fresh connection.
 
-Statloom is a job runner built around this kind of uncertainty. A worker claims a job in PostgreSQL, does its computation, and records an outcome. By the time it reaches `COMMIT`, the expensive work is behind it. The remaining transaction is small, but it carries the system's durable answer: did this attempt finish, and if so, what result did it produce?
-
-## The reply that did not arrive
-
-Take a worker called `w1`, on attempt `1` of a job. Completion changes the job to `succeeded` and inserts its result in the same transaction. The update is conditional on the ownership the worker acquired when it claimed the job:
+The completion write is fenced by the ownership established when the worker claimed the job. A worker can only complete the attempt it still owns:
 
 ```sql
 UPDATE job SET status='succeeded', claimed_by=NULL, lease_expires_at=NULL, finished_at=now()
@@ -16,59 +12,32 @@ WHERE id=:id AND status='running' AND claimed_by=:w AND attempt_count=:a
 RETURNING id
 ```
 
-That predicate matters before anything fails. A completion from the wrong worker, or from an older attempt, matches no row and stores no result. A matching update adds the result before the surrounding transaction commits. The implementation is in `core/services/result_store.py`; PostgreSQL supplies backstops in the schema as well. A result has a unique job id, and deferred triggers reject a succeeded job without a result or a result whose job is not succeeded.
+The transaction inserts the result with that update. A stale worker, or one whose attempt has been superseded, matches no row and cannot add another result. The schema also keeps a unique result per job and rejects a succeeded job without its result. Those constraints protect the durable job outcome; they do not imply exactly-once computation. Work may be re-offered after an uncertain connection failure, but only one fenced completion can become the durable result.
 
-Under ordinary conditions, PostgreSQL acknowledges `COMMIT` and the worker can acknowledge its Kafka delivery. That acknowledgement is the point at which the worker's private account of the transaction agrees with the database's account of it.
+## Faults at the commit boundary
 
-## Two paths through one exception
+The tests use a small, test-only TCP proxy rather than a mocked `commit()` exception. It recognizes psycopg's cleartext simple-query `COMMIT` and can arm one fault for the next command. That makes the client error follow real PostgreSQL traffic while allowing the test to control which side of the boundary survives.
 
-The test suite does not model this by calling `commit()` and then throwing a convenient exception. It uses a small, test-only TCP proxy in `tests/pg_fault_proxy.py`. The proxy parses the cleartext PostgreSQL traffic enough to recognize psycopg's simple-query `COMMIT`. It can arm a single fault for the next one.
+In the first experiment, the proxy forwards `COMMIT`, waits for PostgreSQL's reply, drops the reply, and resets the client connection. The transaction commits; a direct connection sees the completed job and its result. The worker still receives a driver error because its connection never received the acknowledgement.
 
-In the first experiment, the proxy forwards `COMMIT`. It waits for PostgreSQL's reply, discards that reply, and resets the client connection. The transaction is durable. The worker receives a real driver error anyway.
+![A forwarded COMMIT becomes durable, but its PostgreSQL reply is lost before the worker receives it](./ambiguous-postgres-commits-committed.svg)
 
-In the second, the proxy closes both sides before it forwards `COMMIT`. PostgreSQL never sees the command. Its backend eventually sees the connection disappear and aborts the unfinished transaction.
+In the second experiment, the proxy closes both sides before forwarding `COMMIT`. PostgreSQL never receives the command. After it observes the lost connection, it aborts the unfinished transaction. The worker sees an invalidated connection in both cases, but the durable state is different. This is why the error is classified as an unknown outcome rather than proof of rollback.
 
-![When PostgreSQL committed but the worker lost its acknowledgement](./ambiguous-postgres-commits-committed.svg)
+The less obvious case is a connection loss while PostgreSQL is still holding the transaction open. The proxy accepts `COMMIT` from the worker, holds it instead of forwarding it, then resets only the worker side. PostgreSQL's side remains connected to the proxy. The original transaction has already performed the fenced completion update and result insert, so it still holds the job row lock, but it has neither committed nor aborted.
 
-The worker sees an invalidated connection in both cases. The direct connection used by the test sees different databases: an inserted row after the lost reply, no row after the dropped request. `is_unknown_outcome`, in `core/worker/reconcile.py`, treats both errors accordingly. It classifies a transport failure as an outcome the worker has not established, rather than as proof of rollback.
+A fresh connection reads the committed version of the row: it is still `running`, still owned by the original worker, and still on the same attempt. That observation does not show that the first completion disappeared; it only shows that the transaction is not visible yet. A re-offer of the completion competes for the same row lock and waits. In the test, the new statement reaches its statement timeout and rolls back. That timeout is a definite result for the new statement, not evidence about the older transaction.
 
-![When PostgreSQL never received COMMIT](./ambiguous-postgres-commits-not-committed.svg)
+The test then releases the held command. PostgreSQL commits the older transaction, and a later re-offer finds that its fenced update matches no row. In the companion path, the proxy closes the server-side connection instead; PostgreSQL aborts the old transaction, releases the lock, and a later re-offer can complete. The [held-commit test](https://github.com/faithscript/statloom/blob/ce85381087e3a64a313658eb8702d1565b91c7ef/tests/invariants/test_worker_reconcile.py#L450-L474) exercises both endings.
 
-The pair leaves out a third state: the worker can be disconnected while PostgreSQL has neither committed nor aborted the transaction.
+## Reconciling durable state
 
-## The backend that stayed behind
+After a transport failure around a write, Statloom opens a fresh session and reads the durable job state. The failed session is not asked to explain a transaction it did not confirm. The recovery decision is deliberately narrow: does this worker still own this attempt?
 
-For the third experiment, the proxy accepts `COMMIT` from the worker, then holds it. It resets the worker's side of the connection but leaves PostgreSQL's side open. The old backend is still there, with the transaction that performed the completion update and result insert. It still holds the row lock. The command that would decide its fate is waiting in the proxy.
+If the job is terminal, requeued, missing, or owned by a later attempt, the worker stops. If the row is still `running` with the same owner and attempt count, it may make another fenced offer within a bounded reconciliation budget. The old transaction may still be active, so the offer can wait or time out; that does not change the recovery rule. A lease expiring by itself does not revoke ownership in Statloom. A later claim increments `attempt_count`, and that is what fences the old worker out.
 
-Meanwhile, a fresh connection reads the committed version of the row: still `running`, still owned by `w1`, still attempt `1`. That observation does not prove that the first completion vanished. It says only that the old transaction has not become visible yet.
+This separates two questions that are easy to collapse during failure handling. The worker does not need to decide whether its prior `COMMIT` succeeded before it reconnects. It needs to establish whether it still has authority to write. If it does, the conditional update is safe to offer again; if it does not, the database has already chosen a later state. A zero-row update is therefore a normal reconciliation result, not a transient error to override.
 
-The worker may offer the same fenced completion again. It cannot assume the offer will run. The old backend owns the row lock, so the new update waits. In the experiment, the new attempt reaches its statement timeout and rolls back. That timeout is a definite result for the new attempt. It says nothing about whether the old backend will later commit or abort.
+If PostgreSQL cannot be reached within the reconciliation budget, the worker returns `UNRESOLVED` and does not acknowledge Kafka. It leaves the delivery available rather than converting an unreadable durable state into a success signal.
 
-The client socket is gone, but the server transaction is still alive. Retrying is neither a duplicate write nor a resolution of the uncertainty; it is a blocked contender waiting for an older transaction to decide.
-
-The [held-commit test](https://github.com/faithscript/statloom/blob/ce85381087e3a64a313658eb8702d1565b91c7ef/tests/invariants/test_worker_reconcile.py#L450-L474) holds the old `COMMIT` long enough for multiple re-offers to time out. The test then releases it. PostgreSQL commits the old transaction. A later re-offer finds that its fenced update matches no row, and a fresh observation finds the job succeeded with one result.
-
-The companion test closes the held server connection instead. PostgreSQL aborts the old transaction and releases the lock. A later re-offer can then complete the job. The same recovery loop handles both endings because it does not try to predict either one.
-
-## The only safe next question
-
-After an uncertain write, the worker opens a fresh session and reads the durable job state. The failed connection cannot answer for a transaction it did not confirm. The new session can ask PostgreSQL what has become visible since then.
-
-The question is deliberately narrow. Does this worker still own this attempt? If a read finds a terminal job, a requeued job, a missing job, or a job now owned by a later attempt, this attempt is finished and writes nothing more. If it finds the same running owner and attempt, the worker may re-offer its outcome within a bounded reconciliation budget. A `running` row is permission to try again, not evidence that an earlier transaction has already aborted.
-
-That rule is implemented by `observe_job`, `classify_after_write`, and `run_outcome` in `core/worker/reconcile.py`. The crucial condition is compact enough to show in full:
-
-```python
-if obs.status == "running" and obs.claimed_by == worker and obs.attempt_count == attempt:
-    return Resolution.STILL_OURS
-```
-
-The same two fields also explain why a stale worker cannot rewrite a job after another worker has taken over. `claimed_by` identifies the owner; `attempt_count` rises on every claim or reclaim. Every completion, failure, and heartbeat write includes both in its predicate. If a lease expires and another worker really reclaims the job, the old worker's next write matches zero rows. This is fencing in practical terms: PostgreSQL, not a worker's memory of its lease, decides whether that attempt still has authority.
-
-Lease expiry alone does not revoke that authority. Statloom permits the owner of record to finish if its lease has lapsed but no one has reclaimed the job. That choice avoids treating a local deadline as stronger evidence than the database row. Once a reclaim increments the attempt number, the old owner is fenced out.
-
-There is a final case in which even the fresh read cannot settle the outcome. If the worker cannot reach PostgreSQL within its reconciliation budget, it returns `UNRESOLVED` and does not acknowledge the Kafka message. The pipeline test for that path leaves a durable success behind while making the observation unreadable. The worker refuses to convert uncertainty into an acknowledgement.
-
-The proxy is cleartext-only and test-only; the repository does not model every healed-partition case after lease reclamation.
-
-The broken connection ends at the client. PostgreSQL may still hold the transaction, or it may already have made its outcome durable. The next step belongs to the row that survived: reconnect, read it, and make another fenced offer only if that attempt still owns it.
+A missing `COMMIT` reply does not establish rollback, and a disconnected client may leave an active transaction behind. Recovery has to remain correct under either outcome: read the durable state, preserve ownership fencing, and acknowledge the queue only after the result is established.
