@@ -1,8 +1,8 @@
 # What Happens When a Database Commits but Your Application Thinks It Failed?
 
-A Statloom worker finishes a job by updating the job row and storing its result in one PostgreSQL transaction. After `COMMIT`, it acknowledges the Kafka delivery. That ordering is straightforward until the connection fails at the commit boundary: the database may have committed the transaction, or it may never have received `COMMIT`. The client exception does not distinguish the two.
+A [Statloom](https://github.com/faithscript/statloom) worker finishes a job by updating the job row and storing its result in one PostgreSQL transaction. After `COMMIT`, it acknowledges the Kafka delivery. That ordering is straightforward until the connection fails at the commit boundary: the database may have committed the transaction, or it may never have received `COMMIT`. The client exception does not distinguish the two.
 
-Treating every commit-time connection error as a rollback invites a blind retry against a result that may already be durable. Treating it as success lets the queue advance without proof that the database accepted the outcome. Statloom instead treats it as an unknown outcome and asks PostgreSQL again through a fresh connection.
+Treating every commit-time connection error as a rollback invites a blind retry against a result that may already be durable. Treating it as success lets the queue advance without proof that the database accepted the outcome. [Statloom](https://github.com/faithscript/statloom) instead treats it as an unknown outcome and asks PostgreSQL again through a fresh connection.
 
 The completion write is fenced by the ownership established when the worker claimed the job. A worker can only complete the attempt it still owns:
 
@@ -32,9 +32,9 @@ The test then releases the held command. PostgreSQL commits the older transactio
 
 ## Reconciling durable state
 
-After a transport failure around a write, Statloom opens a fresh session and reads the durable job state. The failed session is not asked to explain a transaction it did not confirm. The recovery decision is deliberately narrow: does this worker still own this attempt?
+After a transport failure around a write, [Statloom](https://github.com/faithscript/statloom) opens a fresh session and reads the durable job state. The failed session is not asked to explain a transaction it did not confirm. The recovery decision is deliberately narrow: does this worker still own this attempt?
 
-If the job is terminal, requeued, missing, or owned by a later attempt, the worker stops. If the row is still `running` with the same owner and attempt count, it may make another fenced offer within a bounded reconciliation budget. The old transaction may still be active, so the offer can wait or time out; that does not change the recovery rule. A lease expiring by itself does not revoke ownership in Statloom. A later claim increments `attempt_count`, and that is what fences the old worker out.
+If the job is terminal, requeued, missing, or owned by a later attempt, the worker stops. If the row is still `running` with the same owner and attempt count, it may make another fenced offer within a bounded reconciliation budget. The old transaction may still be active, so the offer can wait or time out; that does not change the recovery rule. A lease expiring by itself does not revoke ownership in [Statloom](https://github.com/faithscript/statloom). A later claim increments `attempt_count`, and that is what fences the old worker out.
 
 This separates two questions that are easy to collapse during failure handling. The worker does not need to decide whether its prior `COMMIT` succeeded before it reconnects. It needs to establish whether it still has authority to write. If it does, the conditional update is safe to offer again; if it does not, the database has already chosen a later state. A zero-row update is therefore a normal reconciliation result, not a transient error to override.
 
