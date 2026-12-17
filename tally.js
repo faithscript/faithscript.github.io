@@ -4,7 +4,7 @@
 // (abacus.jasoncameron.dev), a free hosted counter any site can call, with no
 // account. KEY below is this site's own counter: it starts at zero, and
 // changing it starts over. Strokes are drawn in groups of five (four uprights
-// and a slash) up to 25; past that only the number is shown.
+// and a slash) up to 50; past that only the number is shown.
 function tally() {
     const root = document.getElementById('tally');
     if (!root) return;
@@ -22,7 +22,7 @@ function tally() {
 
     const STORAGE_KEY = 'tallied';
     const CACHE_KEY = 'tallyCount';
-    const MAX_DRAWN = 25;
+    const MAX_DRAWN = 50;
 
     // Abacus runs on Fly, which suspends idle apps, so the first request after
     // a quiet spell can hang. Never let the widget wait on it: show the last
