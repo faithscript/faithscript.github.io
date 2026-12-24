@@ -1,0 +1,19 @@
+[
+  {
+    "title": "Designing Data-Intensive Applications",
+    "author": "Martin Kleppmann",
+    "url": "https://dataintensive.net/"
+  },
+  {
+    "title": "Operating Systems: Three Easy Pieces",
+    "author": "Remzi H. Arpaci-Dusseau & Andrea C. Arpaci-Dusseau",
+    "url": "https://pages.cs.wisc.edu/~remzi/OSTEP/",
+    "note": "Focusing on persistence and concurrency."
+  },
+  {
+    "title": "Computer Networking: A Top-Down Approach",
+    "author": "Kurose & Rose",
+    "url": "https://www.amazon.com/Computer-Networking-Top-Down-Approach-6th/dp/0133594149",
+    "note": "Couldn't avoid this much longer."
+  }
+]

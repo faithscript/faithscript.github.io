@@ -17,6 +17,7 @@
         nav: [
             { label: 'Projects', href: 'index.html#projects' },
             { label: 'Writing', href: 'writing.html', match: ['writing.html', 'post.html', 'article.html'] },
+            { label: 'Bookshelf', href: 'books.html' },
             { label: 'Experience', href: 'index.html#experience' },
             { label: 'Photography', href: 'photography.html' },
         ],
