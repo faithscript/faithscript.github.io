@@ -43,9 +43,7 @@ main { counter-reset: section; }
 .hero h1, .page-head h1 { font-size: clamp(2.25rem, 7vw, 3rem); font-weight: 400; letter-spacing: -.015em; }
 .hero-hello { display: inline; } .hero h1 em { color: inherit; font-weight: inherit; }
 .hero p, .page-head p { margin-top: 1.25rem; }
-.hero > p:not(.contact):not(.status), .page-head p, .entry-body > p { color: var(--ink); }
-.status { margin-top: 1.25rem; color: var(--muted); font-size: .9375rem; }
-.status::before { content: 'Now: '; font-family: var(--mono); font-size: .8125rem; }
+.hero > p:not(.contact), .page-head p, .entry-body > p { color: var(--ink); }
 .hero .contact { display: flex; flex-wrap: wrap; gap: .35rem .9rem; margin-top: 1rem; font-size: .9375rem; }
 .hero .contact a { color: var(--muted); } .hero .contact a:hover { color: var(--accent); }
 .section { margin-top: 3rem; counter-increment: section; }
