@@ -3,7 +3,7 @@
 A small static portfolio and blog. No build step, no dependencies, no backend.
 
 Pages: Home (projects, writing, experience), Writing (blog), Photography
-(editorial gallery + full-size viewer), Résumé, plus a
+(editorial gallery + full-size viewer), plus a
 `game/` placeholder for a future mini-game.
 
 ## Run locally
@@ -20,7 +20,7 @@ blog loads `data/*.json` with `fetch`.
 
 - **Name, email, links, nav and page title:** the `SITE` object at the top of `site.js`. The
   header and footer on every page come from there, so it is the only place to edit them.
-- **Intro, projects, experience:** `index.html` (the intro, projects and experience). The résumé link points at `resume.pdf` in this folder: replace that file to update it.
+- **Intro, projects, experience:** `index.html` (the intro, projects and experience).
 - **Status line on the home page:** `data/status.json`.
 - **Blog:** add entries to `data/posts.json`. Fields: `id`, `title`, `preview`, `date`,
   `content`, and optional `draft: true` (hidden from lists) or `locked: true` (listed,
